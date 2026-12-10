@@ -68,8 +68,8 @@ Swift lists six exempt message families: `admi.024`, `camt.025`, `camt.052`, `ca
 
 Use [GitHub Issues](https://github.com/pouriajamali/cbpr-address-readiness-lab/issues) for questions and reproducible functional bugs. Include the release or commit, the command, expected and actual output, and a minimal synthetic fixture. For a focused [pull request](https://github.com/pouriajamali/cbpr-address-readiness-lab/pulls), include the local check result and explain the behavior it covers.
 
-Use only synthetic data in the lab and in public submissions. Keep real payment records, personal data, account details and credentials private. GitHub private vulnerability reporting is disabled for this repository. Keep vulnerability details out of public issues and pull requests.
+Use only synthetic data in the lab and in public submissions. Keep real payment records, personal data, account details and credentials private. Follow the [security policy](SECURITY.md) to report vulnerabilities through GitHub's private form.
 
 ## Author and license
 
-**Pouria Jamali**, author and maintainer. All names, addresses, identifiers and payments in the fixtures are synthetic. [MIT license](LICENSE) · [Project introduction draft](docs/introduction-draft.md)
+**Pouria Jamali**, author and maintainer. The original lab code and synthetic fixtures are distributed under the [MIT License](LICENSE). The linked Swift and ISO materials remain subject to their publishers' terms. [Project introduction draft](docs/introduction-draft.md)
