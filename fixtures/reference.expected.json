@@ -1,0 +1,72 @@
+[
+  {
+    "file": "hybrid.xml",
+    "date": "2026-11-14",
+    "status": "Ready",
+    "structure": "Passed",
+    "policy": "Evaluated",
+    "code": null,
+    "path": null,
+    "original": null
+  },
+  {
+    "file": "legacy.xml",
+    "date": "2026-11-13",
+    "status": "Ready",
+    "structure": "Passed",
+    "policy": "Evaluated",
+    "code": null,
+    "path": null,
+    "original": null
+  },
+  {
+    "file": "legacy.xml",
+    "date": "2026-11-14",
+    "status": "Rejected",
+    "structure": "Passed",
+    "policy": "Evaluated",
+    "code": "UNSTRUCTURED_ADDRESS",
+    "path": "/Document/FIToFICstmrCdtTrf/CdtTrfTxInf[1]/Dbtr/PstlAdr/AdrLine[1]",
+    "original": "9 Fixture Way, Leeds, GB"
+  },
+  {
+    "file": "ambiguous.xml",
+    "date": "2026-11-14",
+    "status": "Needs Review",
+    "structure": "Passed",
+    "policy": "Evaluated",
+    "code": "AMBIGUOUS_TOWN",
+    "path": "/Document/FIToFICstmrCdtTrf/CdtTrfTxInf[1]/Dbtr/PstlAdr/TwnNm",
+    "original": "  UNKNOWN  "
+  },
+  {
+    "file": "invalid-structure.xml",
+    "date": "2026-11-14",
+    "status": "Rejected",
+    "structure": "Failed",
+    "policy": "Skipped",
+    "code": "INVALID_FIXTURE_STRUCTURE",
+    "path": "/Document/FIToFICstmrCdtTrf/CdtTrfTxInf[1]/Dbtr/PstlAdr/TwnNm",
+    "original": "Leeds"
+  },
+  {
+    "file": "bic-only.xml",
+    "date": "2026-11-14",
+    "status": "Ready",
+    "structure": "Passed",
+    "policy": "Evaluated",
+    "code": null,
+    "path": null,
+    "original": null
+  },
+  {
+    "file": "receipt-envelope.xml",
+    "date": "2026-11-14",
+    "status": "Needs Review",
+    "structure": "IdentityOnly",
+    "policy": "Exempt",
+    "code": "DOCUMENTED_MESSAGE_EXCEPTION",
+    "path": "/Document/Rct",
+    "original": null
+  }
+]

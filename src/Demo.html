@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CBPR+ Address Readiness</title>
+<style>
+:root { --bg:#101821; --surface:#182430; --border:#354653; --ink:#eff6f6;
+  --muted:#a9bac8; --mint:#a7efd0; --yellow:#ffe1a2; --rose:#ffc1b8; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main, header { max-width:1260px; margin:auto; padding-inline:clamp(20px,5vw,72px); }
+.top { border-bottom:1px solid var(--border); }
+header { display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:64px; }
+header p { margin:0; }
+.mono, code, dd, .date { font-family:Consolas,monospace; }
+header .mono { color:var(--mint); font-size:.87rem; }
+.byline, .muted, footer { color:var(--muted); }
+.hero { padding-block:2.5rem 1.6rem; }
+h1 { margin:0; font-size:clamp(2rem,5vw,3.7rem); line-height:1.06; letter-spacing:-.06em; }
+.hero p { max-width:60ch; margin:.8rem 0 1.4rem; color:var(--muted); }
+.controls { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
+.date { color:var(--ink); padding:.36rem .55rem; background:var(--surface); border:1px solid var(--border); border-radius:5px; }
+label { cursor:pointer; }
+input { accent-color:var(--mint); }
+a { color:var(--mint); text-underline-offset:.25em; }
+:focus-visible { outline:2px solid var(--yellow); outline-offset:4px; }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+article { --status:var(--mint); min-width:0; background:var(--surface); border:1px solid var(--border);
+  border-top:3px solid var(--status); border-radius:8px; padding:1.2rem; }
+article[data-status="Rejected"] { --status:var(--rose); }
+article[data-status="Needs Review"] { --status:var(--yellow); }
+h2, h3 { margin:0; line-height:1.25; }
+h2 { font-size:1.3rem; }
+h3 { font-size:.98rem; }
+.status { color:var(--status); font-weight:700; display:block; margin-bottom:.35rem; }
+.fixture { color:var(--muted); font-size:.88rem; }
+.fields { margin:.9rem 0; }
+.field { border-top:1px solid var(--border); padding:.7rem 0; overflow-wrap:anywhere; }
+.field:target, .field:focus { background:#273946; box-shadow:0 0 0 5px #273946; border-radius:3px; }
+dt, .reason { font-size:.83rem; color:var(--muted); }
+dd { margin:.2rem 0 0; white-space:pre-wrap; }
+ul.findings { list-style:none; margin:.9rem 0 0; padding:0; }
+ul.findings li+li { margin-top:.7rem; }
+.path { display:block; overflow-wrap:anywhere; font-size:.8rem; color:var(--muted); }
+summary { cursor:pointer; font-weight:650; }
+details { border-top:1px solid var(--border); margin-top:1rem; padding-top:.8rem; }
+.baseline { color:var(--yellow); padding:.5rem 0; }
+footer { border-top:1px solid var(--border); margin-block:1.5rem; padding-top:1rem; font-size:.9rem; }
+select { color:var(--ink); background:var(--surface); padding:.38rem; border:1px solid var(--border); border-radius:5px; font:inherit; }
+@media (max-width:760px) { .cards { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="top"><header><p class="mono">pacs.008.001.08</p><p class="byline">Pouria Jamali</p></header></div>
+<main>
+  <div class="hero">
+    <h1>CBPR+ address readiness</h1>
+    <p>Three synthetic payment messages show how the address preflight handles a hybrid address, legacy free text, and an ambiguous town.</p>
+    <div class="controls">
+      <span>Policy date <strong class="date" id="date"></strong></span>
+      <label><input id="baseline" type="checkbox"> Show structure-only baseline</label>
+    </div>
+  </div>
+  <section class="cards" id="cards" aria-label="Fixture results"></section>
+  <footer>Offline fixture preflight. Scope covers a local structural profile and selected postal address rules.</footer>
+</main>
+<script id="lab-data" type="application/json">__LAB_DATA__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.querySelector("#lab-data").textContent);
+const cards = document.querySelector("#cards");
+const baseline = document.querySelector("#baseline");
+const labels = {"hybrid.xml":"Hybrid address", "legacy.xml":"Free text only", "ambiguous.xml":"Ambiguous town"};
+let results = data.results;
+function node(tag, text, className) {
+  const value = document.createElement(tag);
+  if (text !== undefined) value.textContent = text;
+  if (className) value.className = className;
+  return value;
+}
+function render() {
+  document.querySelector("#date").textContent = results[0]?.asOf ?? data.asOf;
+  const items = results.map((result, index) => {
+    const card = node("article");
+    card.dataset.status = result.status;
+    card.append(node("span",result.status,"status"),node("h2",labels[result.id] ?? result.id),
+      node("span",result.id,"fixture"));
+    const sourceFields = result.addresses.flatMap(address => address.fields);
+    const fields = new Map(sourceFields.map(field => [field.path,field.original]));
+    for (const finding of result.findings) {
+      if (!fields.has(finding.path)) fields.set(finding.path,finding.original);
+    }
+    const addresses = result.addresses.filter(address => address.role === "Dbtr");
+    const debtor = addresses[0];
+    if (debtor) {
+      card.append(node("p","Debtor address · " + debtor.format,"muted"));
+    }
+    const ids = new Map([...fields.keys()].map((path, fieldIndex) => [path,"case-" + index + "-field-" + fieldIndex]));
+    const details = node("details");
+    details.append(node("summary","Inspect original fields"));
+    const definition = node("dl",undefined,"fields");
+    for (const [path,original] of fields) {
+      const row = node("div",undefined,"field");
+      row.id = ids.get(path);
+      row.tabIndex = -1;
+      row.append(node("dt",path),node("dd",original ?? "(missing)"));
+      definition.append(row);
+    }
+    details.append(definition);
+    const list = node("ul",undefined,"findings");
+    function linkFor(path,label) {
+      const link = node("a",label);
+      link.href = "#" + ids.get(path);
+      link.addEventListener("click",() => {
+        details.open = true;
+        document.getElementById(ids.get(path)).focus({preventScroll:true});
+      });
+      return link;
+    }
+    for (const finding of result.findings) {
+      const line = node("li");
+      line.append(linkFor(finding.path,finding.path.split("/").at(-1) + " · " + finding.code),
+        node("span",finding.reason,"path"));
+      list.append(line);
+    }
+    if (list.childElementCount) {
+      card.append(list);
+    } else if (debtor?.fields.length) {
+      card.append(linkFor(debtor.fields[0].path,"Inspect " + debtor.fields[0].path.split("/").at(-1)));
+    }
+    if (baseline.checked) {
+      const old = data.baseline.find(entry => entry.id === result.id);
+      card.append(node("p","Structure-only verdict · " + old.naiveStatus,"baseline"));
+    }
+    card.append(details);
+    return card;
+  });
+  cards.replaceChildren(...items);
+}
+baseline.addEventListener("change",render);
+render();
+</script>
+</body>
+</html>

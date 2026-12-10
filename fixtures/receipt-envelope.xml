@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Identity probe only. Payload intentionally omitted. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.025.001.08">
+  <Rct/>
+</Document>
