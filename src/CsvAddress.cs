@@ -69,7 +69,10 @@ internal static class CsvAddress
                     [new("Scope", Readiness.NeedsReview, "POLICY_DATE_OUT_OF_SCOPE", "Message", path,
                         "The lab models whole UTC dates from the day after the November 2025 release.")]);
 
-            var findings = AddressPolicy.Evaluate(address, date).ToArray();
+            Finding[] findings = !agent && !address.Present
+                ? [new("Policy", Readiness.NeedsReview, "ADDRESS_FIELDS_MISSING", role, path,
+                    "The CSV address row has no address fields. Check whether the source should provide an address.")]
+                : AddressPolicy.Evaluate(address, date).ToArray();
             return Assessment.Create(id, messageId, date, StructureStatus.AddressProjectionPassed, PolicyStatus.Evaluated, addresses, findings);
         }
     }

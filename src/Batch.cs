@@ -102,17 +102,19 @@ internal static class Batch
         {
             try
             {
-                using var csv = new TextFieldParser(stream, new UTF8Encoding(false, true), detectEncoding: true);
-                csv.SetDelimiters(",");
-                csv.TrimWhiteSpace = false;
-                var header = csv.ReadFields() ?? [];
+                using var csv = new StreamReader(stream, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true);
+                var header = ParseCsvLine(csv.ReadLine() ?? "");
                 var manifest = header.SequenceEqual(ManifestHeader);
                 if (!manifest && !header.SequenceEqual(AddressHeader))
                     throw new ArgumentException("CSV header must match the XML manifest or address projection contract in the quickstart.");
 
-                for (var record = 1; !csv.EndOfData; record++)
+                var record = 0;
+                while (csv.ReadLine() is { } line)
                 {
-                    var cells = csv.ReadFields()!;
+                    if (string.IsNullOrWhiteSpace(line))
+                        continue;
+                    record++;
+                    var cells = ParseCsvLine(line);
                     if (cells.Length != header.Length)
                         throw new ArgumentException($"Wrong number of CSV cells in data record {record}.");
                     if (manifest)
@@ -123,7 +125,7 @@ internal static class Batch
             }
             catch (MalformedLineException)
             {
-                throw new ArgumentException("Malformed quoted CSV record.");
+                throw new ArgumentException("Malformed quoted CSV record. The lab requires one physical line per record.");
             }
         }
 
@@ -151,6 +153,14 @@ internal static class Batch
                 throw new ArgumentException("Malformed batch XML, prohibited DTD, or document size limit exceeded.");
             }
         }
+    }
+
+    private static string[] ParseCsvLine(string line)
+    {
+        using var fieldParser = new TextFieldParser(new StringReader(line));
+        fieldParser.SetDelimiters(",");
+        fieldParser.TrimWhiteSpace = false;
+        return fieldParser.ReadFields() ?? [];
     }
 
     private static bool HasText(XElement node) => node.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value));

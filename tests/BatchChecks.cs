@@ -38,7 +38,7 @@ internal static class BatchChecks
         using var projected = JsonDocument.Parse(Call(["batch", Path.Combine(fixtures, "addresses.csv"), .. date], 0));
         var rows = projected.RootElement.GetProperty("rows").EnumerateArray().Select(row => row.GetProperty("result")).ToArray();
         var statuses = rows.Select(row => row.GetProperty("status").GetString());
-        check(statuses.SequenceEqual(new[] { "Ready", "Rejected", "Needs Review", "Ready", "Rejected", "Rejected", "Rejected" }),
+        check(statuses.SequenceEqual(new[] { "Ready", "Rejected", "Needs Review", "Ready", "Rejected", "Rejected", "Rejected", "Needs Review" }),
             "CSV projection distinguishes layout, role and ambiguous values");
         check(rows[0].GetProperty("structure").GetString() == "AddressProjectionPassed", "CSV projection identifies its structural scope");
         var raw = rows[1].GetProperty("findings").EnumerateArray().Single();
@@ -68,12 +68,27 @@ internal static class BatchChecks
             check(File.ReadAllText(export) == originalExport, "Export will not overwrite an existing file");
             check(Directory.EnumerateFiles(temp).Count() == 1, "No temporary file left after export collision");
 
+            var projectedExport = Path.Combine(temp, "projected-incomplete.json");
+            Call(["batch", Path.Combine(fixtures, "addresses.csv"), "--export", projectedExport, .. date], 0);
+            using (var projectedExportDoc = JsonDocument.Parse(File.ReadAllText(projectedExport)))
+            {
+                var empty = projectedExportDoc.RootElement.EnumerateArray().Single(item => item.GetProperty("id").GetString() == "empty");
+                var reason = empty.GetProperty("reasons").EnumerateArray().Single();
+                check(reason.GetProperty("code").GetString() == "ADDRESS_FIELDS_MISSING" &&
+                    reason.GetProperty("path").GetString() == "/CSV/Record[8]" &&
+                    empty.GetProperty("originalFields").GetArrayLength() == 0,
+                    "An empty party projection is reviewed and exported without inventing address values.");
+            }
+
             var batch = Path.Combine(temp, "input.csv");
             File.WriteAllText(batch, "id,file\nsame,none.xml\nsame,later.xml\n");
             Call(["batch", batch], 64);
             File.WriteAllText(batch, "id,file\nescape,../none.xml\n");
             Call(["batch", batch], 64);
             File.WriteAllText(batch, "id,file\nbad,\"unclosed\n");
+            Call(["batch", batch], 64);
+            File.WriteAllText(batch, "id,messageId,role,bic,town,country,line1,line2,line3\r\n" +
+                "multi,pacs.008.001.08,Dbtr,,Leeds,GB,\"First line\r\n\r\nLast line\",,\r\n");
             Call(["batch", batch], 64);
             File.WriteAllText(batch, "id,file\n" + string.Concat(Enumerable.Range(0, 101)
                 .Select(id => $"r{id},missing.xml\n")));

@@ -25,7 +25,7 @@ label { cursor:pointer; }
 input { accent-color:var(--mint); }
 a { color:var(--mint); text-underline-offset:.25em; }
 :focus-visible { outline:2px solid var(--yellow); outline-offset:4px; }
-.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:16px; }
 article { --status:var(--mint); min-width:0; background:var(--surface); border:1px solid var(--border);
   border-top:3px solid var(--status); border-radius:8px; padding:1.2rem; }
 article[data-status="Rejected"] { --status:var(--rose); }
