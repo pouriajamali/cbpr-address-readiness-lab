@@ -14,14 +14,13 @@ main, header { max-width:1260px; margin:auto; padding-inline:clamp(20px,5vw,72px
 .top { border-bottom:1px solid var(--border); }
 header { display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:64px; }
 header p { margin:0; }
-.mono, code, dd, .date { font-family:Consolas,monospace; }
+.mono, code, dd { font-family:Consolas,monospace; }
 header .mono { color:var(--mint); font-size:.87rem; }
 .byline, .muted, footer { color:var(--muted); }
 .hero { padding-block:2.5rem 1.6rem; }
 h1 { margin:0; font-size:clamp(2rem,5vw,3.7rem); line-height:1.06; letter-spacing:-.06em; }
 .hero p { max-width:60ch; margin:.8rem 0 1.4rem; color:var(--muted); }
 .controls { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; }
-.date { color:var(--ink); padding:.36rem .55rem; background:var(--surface); border:1px solid var(--border); border-radius:5px; }
 label { cursor:pointer; }
 input { accent-color:var(--mint); }
 a { color:var(--mint); text-underline-offset:.25em; }
@@ -59,7 +58,12 @@ select { color:var(--ink); background:var(--surface); padding:.38rem; border:1px
     <h1>CBPR+ address readiness</h1>
     <p>Three synthetic payment messages show how the address preflight handles a hybrid address, legacy free text, and an ambiguous town.</p>
     <div class="controls">
-      <span>Policy date <strong class="date" id="date"></strong></span>
+      <label>Policy date
+        <select id="date-picker">
+          <option value="before">13 Nov 2026 · Before cutoff</option>
+          <option value="after">14 Nov 2026 · At cutoff</option>
+        </select>
+      </label>
       <label><input id="baseline" type="checkbox"> Show structure-only baseline</label>
     </div>
   </div>
@@ -73,7 +77,21 @@ const data = JSON.parse(document.querySelector("#lab-data").textContent);
 const cards = document.querySelector("#cards");
 const baseline = document.querySelector("#baseline");
 const labels = {"hybrid.xml":"Hybrid address", "legacy.xml":"Free text only", "ambiguous.xml":"Ambiguous town"};
+const picker = document.querySelector("#date-picker");
 let results = data.results;
+if (data.asOf === data.comparison.before[0].asOf) {
+  picker.value = "before";
+} else if (data.asOf === data.comparison.after[0].asOf) {
+  picker.value = "after";
+} else {
+  picker.append(new Option(data.asOf + " · Selected date","selected"));
+  picker.value = "selected";
+}
+picker.addEventListener("change",() => {
+  results = data.comparison[picker.value] ?? data.results;
+  history.replaceState(null,"",location.href.split("#")[0]);
+  render();
+});
 function node(tag, text, className) {
   const value = document.createElement(tag);
   if (text !== undefined) value.textContent = text;
@@ -81,7 +99,6 @@ function node(tag, text, className) {
   return value;
 }
 function render() {
-  document.querySelector("#date").textContent = results[0]?.asOf ?? data.asOf;
   const items = results.map((result, index) => {
     const card = node("article");
     card.dataset.status = result.status;

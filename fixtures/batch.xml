@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AddressBatch>
+  <Fixture id="hybrid" file="hybrid.xml"/>
+  <Fixture id="legacy" file="legacy.xml"/>
+  <Fixture id="ambiguous" file="ambiguous.xml"/>
+  <Fixture id="structure" file="invalid-structure.xml"/>
+  <Fixture id="bic-only" file="bic-only.xml"/>
+  <Fixture id="receipt" file="receipt-envelope.xml"/>
+</AddressBatch>

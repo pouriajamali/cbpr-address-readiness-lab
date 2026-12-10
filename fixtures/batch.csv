@@ -1,0 +1,7 @@
+id,file
+hybrid,hybrid.xml
+legacy,legacy.xml
+ambiguous,ambiguous.xml
+structure,invalid-structure.xml
+bic-only,bic-only.xml
+receipt,receipt-envelope.xml

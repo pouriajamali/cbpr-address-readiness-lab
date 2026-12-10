@@ -87,6 +87,8 @@ Check(AddressLab.Program.Run(["validate", legacyFile, "--as-of", "2026-11-13"], 
 Check(AddressLab.Program.Run(["validate", legacyFile, "--as-of", "2026-02-30"], output, error, clock) == 64, "Date parse error");
 Check(AddressLab.Program.Run(["validate", Path.Combine(fixtures, "missing.xml")], output, error, clock) == 64, "I/O command error");
 
+BatchChecks.Run(fixtures, clock, Check);
+
 Console.WriteLine($"PASS {checks} checks");
 
 void Check(bool passed, string description)

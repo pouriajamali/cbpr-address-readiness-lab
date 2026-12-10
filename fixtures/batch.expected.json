@@ -1,0 +1,12 @@
+{
+  "before": { "Ready": 3, "Needs Review": 2, "Rejected": 1 },
+  "after": { "Ready": 2, "Needs Review": 2, "Rejected": 2 },
+  "change": { "id": "legacy", "before": "Ready", "after": "Rejected" },
+  "reasons": {
+    "Dbtr/AMBIGUOUS_TOWN": 1,
+    "Dbtr/INVALID_FIXTURE_STRUCTURE": 1,
+    "Dbtr/UNSTRUCTURED_ADDRESS": 1,
+    "Message/DOCUMENTED_MESSAGE_EXCEPTION": 1
+  },
+  "exportIds": ["legacy", "ambiguous"]
+}

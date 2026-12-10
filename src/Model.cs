@@ -2,7 +2,7 @@ namespace AddressLab;
 
 public enum Readiness { Ready, NeedsReview, Rejected }
 public enum PolicyScope { Pacs008, DocumentedException, Unsupported }
-public enum StructureStatus { Passed, Failed, IdentityOnly, NotApplicable }
+public enum StructureStatus { Passed, Failed, IdentityOnly, AddressProjectionPassed }
 public enum PolicyStatus { Evaluated, Skipped, Exempt, DateOutOfScope }
 
 public sealed record Field(string Path, string Original);
@@ -25,4 +25,5 @@ public sealed record Assessment(
 
 public sealed record ComparisonBaseline(string Id, Readiness NaiveStatus);
 public sealed record DemoData(DateOnly AsOf, IReadOnlyList<Assessment> Results,
-    IReadOnlyList<ComparisonBaseline> Baseline);
+    IReadOnlyList<ComparisonBaseline> Baseline, DemoComparison Comparison);
+public sealed record DemoComparison(IReadOnlyList<Assessment> Before, IReadOnlyList<Assessment> After);

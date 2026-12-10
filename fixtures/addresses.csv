@@ -1,0 +1,8 @@
+id,messageId,role,bic,town,country,line1,line2,line3
+hybrid,pacs.008.001.08,Dbtr,,Leeds,GB,Fixture Way 9,,
+legacy,pacs.008.001.08,Dbtr,,,,"9 Fixture Way, Leeds, GB",,
+ambiguous,pacs.008.001.08,Dbtr,,"  UNKNOWN  ",GB,,,
+bic-only,pacs.008.001.08,DbtrAgt,LABXZZ00XXX,,,,,
+missing-country,pacs.008.001.08,Cdtr,,Berlin,,Fixture Way 8,,
+ultimate,pacs.008.001.08,UltmtCdtr,,,,Fixture Road,,
+invalid,pacs.008.001.08,Cdtr,,Berlin,de,,,

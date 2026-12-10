@@ -23,6 +23,8 @@ public static class Program
             {
                 output.WriteLine("AddressLab validate <fixture.xml> [--as-of YYYY-MM-DD]");
                 output.WriteLine("AddressLab demo <fixture-directory> <new-demo.html> [--as-of YYYY-MM-DD]");
+                output.WriteLine("AddressLab batch <batch.csv|batch.xml> [--export incomplete.json] [--as-of YYYY-MM-DD]");
+                output.WriteLine("AddressLab compare <batch.csv|batch.xml> --before YYYY-MM-DD --after YYYY-MM-DD");
                 output.WriteLine("Exit codes: 0 Ready or report generated, 1 Needs Review, 2 Rejected, 64 command or I/O error.");
                 return 0;
             }
@@ -34,7 +36,8 @@ public static class Program
             }
 
             var date = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-            if (args.Length >= 3 && args[^2] == "--as-of")
+            var hasExplicitDate = args.Length >= 3 && args[^2] == "--as-of";
+            if (hasExplicitDate)
             {
                 date = ParseDate(args[^1]);
                 args = args[..^2];
@@ -51,6 +54,17 @@ public static class Program
                     Demo.Write(destination, demo);
                     output.WriteLine(Serialize(demo));
                     return 0;
+                case ["batch", var batchPath]:
+                    output.WriteLine(Serialize(Batch.Run(batchPath, date)));
+                    return 0;
+                case ["batch", var batchPath, "--export", var exportPath]:
+                    var report = Batch.Run(batchPath, date);
+                    WriteNewFile(exportPath, Serialize(Batch.Incomplete(report)) + Environment.NewLine);
+                    output.WriteLine(Serialize(report));
+                    return 0;
+                case ["compare", var batchPath, "--before", var before, "--after", var after] when !hasExplicitDate:
+                    output.WriteLine(Serialize(Batch.Compare(batchPath, ParseDate(before), ParseDate(after))));
+                    return 0;
                 default:
                     throw new ArgumentException("Unknown command or arguments. Run with --help.");
             }
@@ -63,6 +77,35 @@ public static class Program
     }
 
     internal static string Serialize<T>(T value) => JsonSerializer.Serialize(value, JsonOptions);
+
+    internal static void WriteNewFile(string destination, string content)
+    {
+        var path = Path.GetFullPath(destination);
+        var temporaryPath = Path.Combine(Path.GetDirectoryName(path)!, $".addresslab-{Guid.NewGuid():N}.tmp");
+        using (var stream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write))
+        {
+            try
+            {
+                using var writer = new StreamWriter(stream, leaveOpen: true);
+                writer.Write(content);
+            }
+            catch
+            {
+                stream.Dispose();
+                File.Delete(temporaryPath);
+                throw;
+            }
+        }
+
+        try
+        {
+            File.Move(temporaryPath, path);
+        }
+        finally
+        {
+            File.Delete(temporaryPath);
+        }
+    }
 
     internal static DateOnly ParseDate(string text) =>
         DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)

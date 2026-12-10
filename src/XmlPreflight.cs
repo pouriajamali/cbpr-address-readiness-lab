@@ -276,9 +276,9 @@ public static partial class XmlPreflight
         }
     }
 
-    [GeneratedRegex(@"\A[A-Z]{2}\z")] private static partial Regex CountryCode();
+    [GeneratedRegex(@"\A[A-Z]{2}\z")] internal static partial Regex CountryCode();
     [GeneratedRegex(@"\A[A-Z]{3}\z")] private static partial Regex CurrencyCode();
     [GeneratedRegex(@"\A[0-9]+\z")] private static partial Regex Digits();
     [GeneratedRegex(@"\A[0-9]{1,15}(?:\.[0-9]{1,3})?\z")] private static partial Regex Amount();
-    [GeneratedRegex(@"\A[A-Z0-9]{4}[A-Z]{2}[A-Z0-9]{2}(?:[A-Z0-9]{3})?\z")] private static partial Regex Bic();
+    [GeneratedRegex(@"\A[A-Z0-9]{4}[A-Z]{2}[A-Z0-9]{2}(?:[A-Z0-9]{3})?\z")] internal static partial Regex Bic();
 }

@@ -75,7 +75,7 @@ public static partial class AddressPolicy
         }
 
         if (string.IsNullOrWhiteSpace(item.Town?.Original))
-            yield return Issue(Readiness.Rejected, "TOWN_REQUIRED", item.Path + "/TwnNm",
+            yield return Issue(Readiness.Rejected, "TOWN_REQUIRED", item.Path + "/" + item.TownColumn,
                 "Enter an explicit town name in TwnNm.", item.Town?.Original);
         else if (ReviewTowns.Contains(item.Town.Original.Trim()) ||
                  !item.Town.Original.EnumerateRunes().Any(System.Text.Rune.IsLetter))
@@ -83,7 +83,7 @@ public static partial class AddressPolicy
                 "The town resembles a placeholder. Check the source record and preserve its value for audit.", item.Town.Original);
 
         if (item.Country is null)
-            yield return Issue(Readiness.Rejected, "COUNTRY_REQUIRED", item.Path + "/Ctry",
+            yield return Issue(Readiness.Rejected, "COUNTRY_REQUIRED", item.Path + "/" + item.CountryColumn,
                 "Enter the country code in Ctry.");
 
         foreach (var finding in CheckLines(2, 70, "HYBRID_LINE_COUNT", "HYBRID_LINE_LENGTH"))
@@ -115,4 +115,5 @@ public static partial class AddressPolicy
 }
 
 internal sealed record RoleAddress(string Role, string Path, bool Agent, bool Present, bool BicOnly,
-    IReadOnlyList<Field> Fields, Field? Town, Field? Country, IReadOnlyList<Field> Lines);
+    IReadOnlyList<Field> Fields, Field? Town, Field? Country, IReadOnlyList<Field> Lines,
+    string TownColumn = "TwnNm", string CountryColumn = "Ctry");
