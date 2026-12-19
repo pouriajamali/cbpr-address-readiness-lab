@@ -1,5 +1,14 @@
 # CBPR+ Address Readiness
 
+<!-- portfolio-case-P2 -->
+## CBPR+ and SCT Inst address comparison
+
+One address → Swift CBPR+ / EPC SCT Inst → independent results.
+
+[Offline demo and local checks](docs/route-addresses/README.md) · [Design decision](docs/route-addresses/ADR.md) · [Case study](docs/route-addresses/ARTICLE.md)
+
+Author and maintainer: [Pouria Jamali](https://github.com/pouriajamali).
+
 **Offline C#/.NET 10 preflight for synthetic ISO 20022 `pacs.008.001.08` payments.** The same free-text debtor address passes the lab's XML structure checks on 13 and 14 November 2026. On the 14th, the CBPR+ policy check rejects it and points to the original address line.
 
 [Download the v1.1.0 source ZIP](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/download/v1.1.0/cbpr-address-readiness-lab-v1.1.0.zip) · [Download the offline HTML demo](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/download/v1.1.0/address-demo.html) · [Release and evidence](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/tag/v1.1.0)

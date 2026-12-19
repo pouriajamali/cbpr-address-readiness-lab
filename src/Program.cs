@@ -24,6 +24,7 @@ public static class Program
                 output.WriteLine("AddressLab validate <fixture.xml> [--as-of YYYY-MM-DD]");
                 output.WriteLine("AddressLab demo <fixture-directory> <new-demo.html> [--as-of YYYY-MM-DD]");
                 output.WriteLine("AddressLab batch <batch.csv|batch.xml> [--export incomplete.json] [--as-of YYYY-MM-DD]");
+                output.WriteLine("AddressLab route-addresses <addresses.json> --as-of YYYY-MM-DD");
                 output.WriteLine("AddressLab compare <batch.csv|batch.xml> --before YYYY-MM-DD --after YYYY-MM-DD");
                 output.WriteLine("Exit codes: 0 Ready or report generated, 1 Needs Review, 2 Rejected, 64 command or I/O error.");
                 return 0;
@@ -62,6 +63,9 @@ public static class Program
                     WriteNewFile(exportPath, Serialize(Batch.Incomplete(report)) + Environment.NewLine);
                     output.WriteLine(Serialize(report));
                     return 0;
+                case ["route-addresses", var addresses] when hasExplicitDate:
+                    output.WriteLine(Serialize(RouteAddresses.Read(addresses, date)));
+                    return 0;
                 case ["compare", var batchPath, "--before", var before, "--after", var after] when !hasExplicitDate:
                     output.WriteLine(Serialize(Batch.Compare(batchPath, ParseDate(before), ParseDate(after))));
                     return 0;
@@ -69,7 +73,7 @@ public static class Program
                     throw new ArgumentException("Unknown command or arguments. Run with --help.");
             }
         }
-        catch (Exception failure) when (failure is ArgumentException or IOException or UnauthorizedAccessException)
+        catch (Exception failure) when (failure is ArgumentException or IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
         {
             error.WriteLine(failure.Message);
             return 64;

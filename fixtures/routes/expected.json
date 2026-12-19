@@ -1,0 +1,8 @@
+[
+  ["legacy","Swift CBPR+","Rejected","UNSTRUCTURED_ADDRESS"],
+  ["legacy","EPC SCT Inst","Ready","LEGACY_FORMAT_RETAINED"],
+  ["ambiguous","Swift CBPR+","Needs Review","AMBIGUOUS_ADDRESS"],
+  ["ambiguous","EPC SCT Inst","Needs Review","AMBIGUOUS_ADDRESS"],
+  ["complete","Swift CBPR+","Ready","ADDRESS_FIELDS_READY"],
+  ["complete","EPC SCT Inst","Ready","ADDRESS_FIELDS_READY"]
+]

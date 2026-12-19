@@ -1,0 +1,5 @@
+[
+  {"id":"legacy","town":null,"country":null,"lines":["8 Juniper Road","Synthetic Bay"]},
+  {"id":"ambiguous","town":"UNKNOWN","country":null,"lines":["8 Juniper Road"]},
+  {"id":"complete","town":"Synthetic Bay","country":"NL","lines":["8 Juniper Road"]}
+]
