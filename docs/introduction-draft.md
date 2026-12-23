@@ -8,8 +8,4 @@ For the next version I added batch ingestion and a dated comparison. The same si
 
 The examples are synthetic. The offline result is scoped to the selected address rules and the fixture profile.
 
-**Suggested résumé line**
-
-Built a C#/.NET 10 ISO 20022 address preflight that separates XML fixture structure checks from date-sensitive CBPR+ address rules and exports original field values with role-specific reasons for operator review.
-
 Pouria Jamali · author and maintainer

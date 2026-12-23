@@ -1,5 +1,7 @@
 # CBPR+ Address Readiness
 
+[Route-specific address checks · v1.2.0](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/tag/v1.2.0) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 <!-- portfolio-case-P2 -->
 ## CBPR+ and SCT Inst address comparison
 
@@ -81,4 +83,4 @@ Use only synthetic data in the lab and in public submissions. Keep real payment 
 
 ## Author and license
 
-**Pouria Jamali**, author and maintainer. The original lab code and synthetic fixtures are distributed under the [MIT License](LICENSE). The linked Swift and ISO materials remain subject to their publishers' terms. [Project introduction draft](docs/introduction-draft.md)
+**Pouria Jamali**, author and maintainer. The original lab code and synthetic fixtures are distributed under the [MIT License](LICENSE). The linked Swift and ISO materials remain subject to their publishers' terms. [Case study](docs/introduction-draft.md)
