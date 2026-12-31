@@ -2,7 +2,7 @@
 
 ## Supported scope
 
-Security reports can cover the code on `main` and the current published release, [v1.1.0](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/tag/v1.1.0). The scope is the offline lab, including its CLI, batch processing and HTML demo.
+Security reports can cover the code on `main` and the [latest published release](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/latest). The scope is the offline lab, including its CLI, batch processing and HTML reports.
 
 ## Report privately
 

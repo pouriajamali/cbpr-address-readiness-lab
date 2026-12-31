@@ -1,17 +1,35 @@
 # CBPR+ Address Readiness
 
-[Route-specific address checks · v1.2.0](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/tag/v1.2.0) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Latest release](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/latest) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 <!-- portfolio-case-P2 -->
 ## CBPR+ and SCT Inst address comparison
 
-One address → Swift CBPR+ / EPC SCT Inst → independent results.
+Compare one synthetic ISO 20022 debtor address across Swift CBPR+ and EPC SCT Inst on two dates. The offline C#/.NET 10 lab reports XML structure separately and links each route decision to its rule version and the original field.
 
-[Offline demo and local checks](docs/route-addresses/README.md) · [Design decision](docs/route-addresses/ADR.md) · [Case study](docs/route-addresses/ARTICLE.md)
+[Route matrix quickstart and upgrade guide](docs/route-addresses/MATRIX.md) · [Previous route demo](docs/route-addresses/README.md) · [Design decision](docs/route-addresses/ADR.md)
 
 Author and maintainer: [Pouria Jamali](https://github.com/pouriajamali).
 
-**Offline C#/.NET 10 preflight for synthetic ISO 20022 `pacs.008.001.08` payments.** The same free-text debtor address passes the lab's XML structure checks on 13 and 14 November 2026. On the 14th, the CBPR+ policy check rejects it and points to the original address line.
+### One legacy debtor address at the Swift cutover
+
+The XML structure passes and the recorded address format is unstructured. Every cell points to the same original `Dbtr/PstlAdr/AdrLine[1]`.
+
+| Route | 13 November 2026 | 14 November 2026 |
+| --- | --- | --- |
+| Swift CBPR+ | Ready · `cbpr-plus-sr2025-grace` · `LEGACY_FORMAT_RETAINED` · `AdrLine[1]` | Rejected · `cbpr-plus-sr2026` · `UNSTRUCTURED_ADDRESS` · `AdrLine[1]` |
+| EPC SCT Inst | Ready · `sct-inst-2025-v1.1-postponement` · `LEGACY_FORMAT_RETAINED` · `AdrLine[1]` | Ready · `sct-inst-2025-v1.1-postponement` · `LEGACY_FORMAT_RETAINED` · `AdrLine[1]` |
+
+From the extracted source ZIP with .NET SDK 10.0.303, generate the offline HTML table and write the detailed JSON to standard output.
+
+```console
+dotnet build src/AddressLab.csproj -c Release
+dotnet src/bin/Release/net10.0/AddressLab.dll route-matrix fixtures/legacy.xml --before 2026-11-13 --after 2026-11-14 --html route-matrix.html
+```
+
+Open `route-matrix.html` locally. The results apply to the lab's debtor-address subset and dated policy snapshot.
+
+## Earlier CBPR+ demos
 
 [Download the v1.1.0 source ZIP](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/download/v1.1.0/cbpr-address-readiness-lab-v1.1.0.zip) · [Download the offline HTML demo](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/download/v1.1.0/address-demo.html) · [Release and evidence](https://github.com/pouriajamali/cbpr-address-readiness-lab/releases/tag/v1.1.0)
 

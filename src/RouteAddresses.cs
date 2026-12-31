@@ -13,6 +13,8 @@ internal sealed record RouteComparison(AddressInput Original, RouteAddress Swift
 internal static class RouteAddresses
 {
     internal static readonly DateOnly PolicySnapshot = new(2026, 12, 11);
+    internal const string SwiftProfile = "cbpr-plus-sr2026";
+    internal const string EpcProfile = "sct-inst-2025-v1.1-postponement";
     private static readonly JsonSerializerOptions InputJson = new(JsonSerializerDefaults.Web)
     {
         AllowDuplicateProperties = false,
@@ -47,39 +49,26 @@ internal static class RouteAddresses
         var swiftState = ambiguous ? Readiness.NeedsReview : swift.Status;
         var swiftReason = ambiguous ? "AMBIGUOUS_ADDRESS" : swift.Findings.FirstOrDefault()?.Code
             ?? "ADDRESS_FIELDS_READY";
-        var epcState = Readiness.Ready;
-        string epcReason;
-        if (ambiguous)
-        {
-            epcState = Readiness.NeedsReview;
-            epcReason = "AMBIGUOUS_ADDRESS";
-        }
-        else if (swift.Structure == StructureStatus.Failed)
-        {
-            epcState = Readiness.Rejected;
-            epcReason = "INVALID_SOURCE_FIELDS";
-        }
-        else if (unstructured)
-        {
-            var eligible = input.Lines.Length <= 2 &&
-                input.Lines.All(line => line.EnumerateRunes().Count() <= 70);
-            epcState = eligible ? Readiness.Ready : Readiness.Rejected;
-            epcReason = eligible ? "LEGACY_FORMAT_RETAINED" : "LEGACY_FORMAT_REJECTED";
-        }
-        else if (input.Lines.Length > 2)
-        {
-            epcState = Readiness.Rejected;
-            epcReason = "HYBRID_LINE_COUNT";
-        }
-        else
-        {
-            epcReason = "ADDRESS_FIELDS_READY";
-        }
+        var (epcState, epcReason) = ambiguous
+            ? (Readiness.NeedsReview, "AMBIGUOUS_ADDRESS")
+            : swift.Structure == StructureStatus.Failed
+                ? (Readiness.Rejected, "INVALID_SOURCE_FIELDS")
+                : EvaluateEpc(unstructured, input.Lines);
         return new(input,
-            new("Swift CBPR+", "cbpr-plus-sr2026", AddressPolicy.Pacs008, date,
+            new("Swift CBPR+", SwiftProfile, AddressPolicy.Pacs008, date,
                 AddressPolicy.Cutoff, Project(input, false), swiftState, swiftReason),
-            new("EPC SCT Inst", "sct-inst-2025-v1.1-postponement", AddressPolicy.Pacs008, date,
+            new("EPC SCT Inst", EpcProfile, AddressPolicy.Pacs008, date,
                 null, Project(input, true), epcState, epcReason));
+    }
+
+    internal static (Readiness Status, string Reason) EvaluateEpc(bool unstructured, string[] lines)
+    {
+        if (unstructured)
+        {
+            var eligible = lines.Length <= 2 && lines.All(line => line.EnumerateRunes().Count() <= 70);
+            return eligible ? (Readiness.Ready, "LEGACY_FORMAT_RETAINED") : (Readiness.Rejected, "LEGACY_FORMAT_REJECTED");
+        }
+        return lines.Length > 2 ? (Readiness.Rejected, "HYBRID_LINE_COUNT") : (Readiness.Ready, "ADDRESS_FIELDS_READY");
     }
 
     private static string Project(AddressInput input, bool instant)
